@@ -1,6 +1,7 @@
 package com.github.masondaniels.donutsmpfix;
 
 import java.io.IOException;
+import java.io.Reader;
 import java.io.Writer;
 import java.net.InetSocketAddress;
 import java.net.SocketAddress;
@@ -31,7 +32,6 @@ import org.geysermc.mcprotocollib.protocol.packet.common.clientbound.Clientbound
 import org.geysermc.mcprotocollib.protocol.packet.common.serverbound.ServerboundKeepAlivePacket;
 import org.geysermc.mcprotocollib.protocol.packet.common.serverbound.ServerboundPongPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundLoginPacket;
-import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.ClientboundRespawnPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.entity.player.ClientboundPlayerPositionPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.clientbound.level.ClientboundChunkBatchFinishedPacket;
 import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.ServerboundChatCommandPacket;
@@ -42,6 +42,8 @@ import org.geysermc.mcprotocollib.protocol.packet.ingame.serverbound.player.Serv
 
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 
 import net.raphimc.minecraftauth.MinecraftAuth;
@@ -329,6 +331,22 @@ public class Main {
 			return entityId;
 		}
 
+	}
+	
+	static {
+		if (Files.exists(FILE)) {
+			try (Reader reader = Files.newBufferedReader(FILE)) {
+				JsonObject root = GSON.fromJson(reader, JsonObject.class);
+				JsonArray arr = root.getAsJsonArray("accounts");
+				if (arr != null) {
+					for (JsonElement e : arr) {
+						ACCOUNTS.add(GSON.fromJson(e, Account.class));
+					}
+				}
+			} catch (Exception e) {
+				throw new RuntimeException("Failed to load accounts.json", e);
+			}
+		}
 	}
 
 	public static void main(String[] args) {
